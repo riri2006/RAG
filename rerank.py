@@ -13,7 +13,7 @@ COHERE_API=os.getenv("COHERE_API")
 
 llm=ChatGroq(model="openai/gpt-oss-20b")
 
-loader=PyMuPDFLoader(r"C:\Users\riddh\OneDrive\Desktop\RV\carteye.pdf")
+loader=PyMuPDFLoader(r"C:\Users\riddh\OneDrive\Desktop\RV\practice_Repo\Caterers_Poonam.pdf")
 docs=loader.load()
 
 splitter=RecursiveCharacterTextSplitter(
