@@ -1,39 +1,25 @@
-
-import os
-import voyageai
+from langchain_community.document_loaders import PyMuPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_ollama import OllamaEmbeddings
+from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
 from dotenv import load_dotenv
-
-# 1. Load API key
+import cohere,os
 load_dotenv()
 
-client = voyageai.Client(
-    api_key=os.getenv("VOYAGE_API")
+CHUNK_SIZE=400
+CHUNK_OVERLAP=120
+COHERE_API=os.getenv("COHERE_API")
+
+llm=ChatGroq(model="openai/gpt-oss-20b")
+
+loader=PyMuPDFLoader(r"C:\Users\riddh\OneDrive\Desktop\RV\practice_Repo\Caterers_Poonam.pdf")
+docs=loader.load()
+
+splitter=RecursiveCharacterTextSplitter(
+    chunk_size=CHUNK_SIZE,
+    chunk_overlap=CHUNK_OVERLAP
 )
+chunks=splitter.split_documents(docs)
 
-# 2. Documents
-documents = [
-    "Python is a programming language.",
-    "Machine learning is a branch of AI.",
-    "Python is used for data science.",
-    "Deep learning uses neural networks.",
-    "Python is easy to learn."
-]
-
-# 3. User query
-query = "What is Python used for?"
-
-# 4. Reranking
-result = client.rerank(
-    query=query,
-    documents=documents,
-    model="rerank-3",
-    top_k=2
-)
-
-# 5. Print ranked documents
-for rank, r in enumerate(result.results, start=1):
-
-    print("Rank:", rank)
-    print("Score:", round(r.relevance_score, 3))
-    print("Text:", documents[r.index])
-    print("-------------------")
+embedding=OllamaEmbeddings
