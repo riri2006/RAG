@@ -40,7 +40,22 @@ def rerank(query,doc,k=3):
         model="rerank-v5.0-pro",
         top_n=k
     )
-    print(result.results.re)
+    # print("Result:",result.results)
+    orderDoc=[]
+    for i in result.results:
+        orderDoc.append(doc[i.index])
+    # print("\n\nDocuments:",orderDoc)
+    return orderDoc
 
 docs=vdb.similarity_search(query,k=5)
 rerank(query,docs)
+
+context="\n\n".join(d.page_content for d in docs)
+
+prompt=f"""You are an helpful assistant who will hive answer to users question with the help of context and will help users for deciding menu and do not answer in the form table..
+ 
+question={query}
+context={context}"""
+
+response=llm.invoke(prompt)
+print("Assistant:",response.content)
